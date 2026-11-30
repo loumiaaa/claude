@@ -138,7 +138,8 @@
       daysLeft: daysLeft, totalDays: totalDays,
       perDay: daysLeft > 0 ? cents(Math.max(0, s.rest) / daysLeft) : 0,
       timePct: Math.round((elapsed / totalDays) * 100),
-      moneyPct: s.income > 0 ? Math.min(100, Math.round(((spent + s.savings) / s.income) * 100)) : 0,
+      // Budget utilisé : les dépenses déjà passées, sans l'épargne (mettre de côté n'est pas dépenser)
+      moneyPct: s.income > 0 ? Math.min(100, Math.round((spent / s.income) * 100)) : 0,
       summary: s
     };
   }

@@ -139,3 +139,11 @@ test('épargne : un versement d’un mois à venir ne compte qu’une fois ce mo
   assert.equal(B.goalSaved(b, 'g', '2026-11-09'), 150);   // novembre en cours compte, décembre pas encore
   assert.equal(B.goalSaved(b, 'g', '2026-12-01'), 350);   // décembre commencé
 });
+
+test('vue d’ensemble : « budget utilisé » ne compte pas l’épargne', () => {
+  const b = M.normalizeBudget({ startDay: 1,
+    entries: [{ id: 'i', type: 'income', date: '2026-11-01', label: 'Paie', amount: 1000 }, { id: 'e', type: 'expense', date: '2026-11-05', label: 'Courses', amount: 200 }],
+    goals: [{ id: 'g', name: 'Épargne' }], deposits: [{ id: 'd', goalId: 'g', date: '2026-11-02', amount: 300 }] });
+  const f = B.forecast(b, '2026-11-01', '2026-11-30', '2026-11-15');
+  assert.equal(f.moneyPct, 20);
+});
