@@ -3131,7 +3131,7 @@ fieldset.field > legend { padding: 0; margin-bottom: var(--space-2); }
 .notes-search { position: relative; display: block; }
 .notes-search > .icon { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--color-text-subtle); pointer-events: none; }
 .notes-search .input { padding-left: 36px; }
-.notes-side__list { overflow-y: auto; margin: 0 -6px; padding: 0 6px; min-height: 0; }
+.notes-side__list { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px; min-height: 0; }
 .notes-side__label { margin: 8px 4px 4px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--color-text-subtle); }
 .notes-side__empty { margin: 8px 4px; font-size: var(--fs-sm); color: var(--color-text-muted); }
 .note-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
@@ -3157,7 +3157,7 @@ fieldset.field > legend { padding: 0; margin-bottom: var(--space-2); }
 .notes-editor__title { width: 100%; margin: 18px 0 2px; padding: 0; border: 0; background: transparent; color: var(--color-text); font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; letter-spacing: var(--ls-tight); outline: none; }
 .notes-editor__title::placeholder { color: var(--color-text-subtle); opacity: .7; }
 .notes-editor__meta { margin: 0 0 14px; font-size: var(--fs-xs); color: var(--color-text-subtle); }
-.notes-editor__body { flex: 1; width: 100%; min-height: 420px; padding: 0; border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--fs-md, 15px); line-height: 1.7; resize: none; outline: none; overflow: hidden; }
+.notes-editor__body { flex: 1 0 auto; width: 100%; min-height: 420px; padding: 0; border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--fs-md, 15px); line-height: 1.7; resize: none; outline: none; overflow: hidden; }
 .notes-editor__body::placeholder { color: var(--color-text-subtle); }
 .notes-editor:focus-within { box-shadow: var(--shadow-sm), 0 0 0 2px var(--color-selection); }
 .notes-empty { margin: auto; }

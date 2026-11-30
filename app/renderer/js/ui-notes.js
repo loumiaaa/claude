@@ -113,9 +113,15 @@
     var box = el && el.querySelector('[data-note-list]');
     if (box) box.innerHTML = listHTML();
   }
-  function grow() {
+  // Hauteur de la zone de texte = tout son contenu (la page défile, pas la note).
+  // Si la page n'est pas encore affichée, on réessaie à l'image suivante.
+  function grow(tries) {
     var t = el && el.querySelector('.notes-editor__body');
     if (!t) return;
+    if (!t.offsetParent && window.requestAnimationFrame) {
+      if ((tries || 0) < 30) requestAnimationFrame(function () { grow((tries || 0) + 1); });
+      return;
+    }
     t.style.height = 'auto';
     t.style.height = Math.max(t.scrollHeight + 2, small() ? 280 : 420) + 'px';
   }
@@ -247,6 +253,7 @@
     window.addEventListener('hashchange', flush);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { flush(); S.flush(); } });
     window.addEventListener('beforeunload', function () { flush(); });
+    window.addEventListener('resize', function () { if (L.app.view() === 'notes') grow(); });
     var mq = window.matchMedia && window.matchMedia('(max-width: 899px)');
     if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (L.app.view() === 'notes') render(); });
   }
