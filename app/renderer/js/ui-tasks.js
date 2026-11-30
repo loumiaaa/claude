@@ -30,7 +30,9 @@
         '<div class="filters__cats" role="group" aria-label="Catégories">' +
           st.categories.map(function (c) {
             return '<button type="button" class="chip chip--cat ' + U.hue(c) + '" data-filter-cat="' + c.id + '" data-focus-key="fc-' + c.id + '" aria-pressed="' + (f.categories.indexOf(c.id) >= 0) + '">' + esc(c.name) + '</button>';
-          }).join('') + '</div>' +
+          }).join('') +
+          '<button type="button" class="chip chip--add" data-cat-manage data-focus-key="fc-manage" aria-haspopup="menu" aria-expanded="false">' + icon('pencil') + 'Catégories</button>' +
+        '</div>' +
       '</div>' +
       '<div class="filters__row filters__row--selects">' +
         '<label class="filters__select"><span class="filters__label">Priorité</span><select class="select select--sm" data-filter="priority" data-focus-key="f-prio">' +
@@ -478,6 +480,14 @@
       if ((b = e.target.closest('[data-card-menu]'))) { e.stopPropagation(); cardMenu(b); return; }
       if ((b = e.target.closest('[data-history]'))) { openHistory(b); return; }
       if ((b = e.target.closest('[data-mode]'))) { S.setUI({ tasksView: b.getAttribute('data-mode') }); return; }
+      if ((b = e.target.closest('[data-cat-manage]'))) {
+        var mb = b;
+        U.openMenu(mb, [{ label: 'Nouvelle catégorie', icon: 'plus', onSelect: function () { U.categoryDialog({ returnTo: mb }); } }, { separator: true }, { heading: 'Modifier' }].concat(
+          S.get().categories.map(function (c) {
+            return { label: c.name, icon: 'pencil', onSelect: function () { U.categoryDialog({ cat: c, returnTo: mb }); } };
+          })), { label: 'Catégories', align: 'left' });
+        return;
+      }
       if ((b = e.target.closest('[data-filter-cat]'))) {
         var id = b.getAttribute('data-filter-cat');
         var cats = filters().categories.slice();

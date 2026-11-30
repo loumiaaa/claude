@@ -40,7 +40,94 @@
   ];
   var DA_CHIPS = { flowline: 'chip--flowline', carnet: 'chip--carnet', auto: 'chip--auto' };
 
-  function hue(c) { return 'hue--' + (c ? c.color : 'flowline'); }
+  // Couleur libre (#RRGGBB) : une classe .hue--x<hex> est créée à la volée
+  var HEX_RE = /^#[0-9a-f]{6}$/i, customHues = {}, hueSheet = null;
+  function isHex(col) { return typeof col === 'string' && HEX_RE.test(col); }
+  function ensureHue(k) {
+    if (customHues[k]) return;
+    customHues[k] = 1;
+    // CSSOM (insertRule) : permis par la CSP, contrairement à une balise <style>
+    var rule = '.hue--x' + k + ' { --hue: #' + k + '; --hue-soft: color-mix(in srgb, #' + k + ' 18%, transparent); --hue-ink: color-mix(in srgb, #' + k + ' 52%, var(--color-text)); }';
+    try {
+      if (!hueSheet) {
+        if (typeof CSSStyleSheet === 'function' && 'adoptedStyleSheets' in document) {
+          hueSheet = new CSSStyleSheet();
+          document.adoptedStyleSheets = Array.prototype.slice.call(document.adoptedStyleSheets).concat([hueSheet]);
+        } else {
+          hueSheet = Array.prototype.filter.call(document.styleSheets, function (x) { try { return !!x.cssRules; } catch (e) { return false; } }).pop();
+        }
+      }
+      if (hueSheet) hueSheet.insertRule(rule, hueSheet.cssRules.length);
+    } catch (e) { /* couleur par défaut */ }
+  }
+  function hue(c) {
+    var col = c ? c.color : 'flowline';
+    if (isHex(col)) { var k = col.slice(1).toLowerCase(); ensureHue(k); return 'hue--x' + k; }
+    return 'hue--' + (col || 'flowline');
+  }
+
+  // Pastilles de couleur + couleur personnalisée (sélecteur du système)
+  function paletteHTML(cur, label, keyPrefix) {
+    var custom = isHex(cur);
+    return '<div class="palette" role="group" aria-label="' + esc(label || 'Couleur') + '">' +
+      PALETTE.map(function (p) {
+        return '<button type="button" class="palette__swatch hue--' + p.id + '" data-color="' + p.id + '"' + (keyPrefix ? ' data-focus-key="' + keyPrefix + p.id + '"' : '') +
+          ' aria-pressed="' + (cur === p.id) + '" title="' + esc(p.label) + '"><span class="sr-only">' + esc(p.label) + '</span></button>';
+      }).join('') +
+      '<label class="palette__swatch palette__custom' + (custom ? ' is-on' : '') + '" title="Autre couleur…"' + (custom ? ' style="--hue:' + cur + '"' : '') + '>' +
+        '<span class="sr-only">Autre couleur</span>' + icon('pencil', { size: 13 }) +
+        '<input type="color" data-color-custom value="' + (custom ? cur.toLowerCase() : '#1764f2') + '"' + (keyPrefix ? ' data-focus-key="' + keyPrefix + 'custom"' : '') + '></label>' +
+    '</div>';
+  }
+
+  // Créer ou modifier une catégorie : nom libre, couleur libre, pôle d'heures
+  function categoryDialog(o) {
+    o = o || {};
+    var S = L.store, c = o.cat || null, st = S.get();
+    var used = st.categories.map(function (x) { return x.color; });
+    var color = c ? c.color : ((PALETTE.filter(function (p) { return used.indexOf(p.id) < 0; })[0] || {}).id || '#1764F2');
+    var group = c ? c.group : (o.group || 'auto-entreprise');
+    function preview() { return '<span class="chip chip--cat ' + hue({ color: color }) + '" data-cat-preview>' + esc((c && c.name) || 'Ma catégorie') + '</span>'; }
+    dialog({
+      title: c ? 'Modifier la catégorie' : 'Nouvelle catégorie', returnTo: o.returnTo,
+      desc: c ? '' : 'Un client, un projet, une activité… avec la couleur de ton choix.',
+      body:
+        '<div class="field"><label class="label" for="cd-name">Nom</label>' +
+          '<input class="input" id="cd-name" name="name" maxlength="40" autocomplete="off" value="' + esc(c ? c.name : '') + '" placeholder="Ex. Studio Mila, Formation, Perso…">' +
+          '<p class="hint" data-cd-err hidden>Donne-lui un nom.</p></div>' +
+        '<div class="field"><span class="label">Couleur</span><div data-cd-palette>' + paletteHTML(color, 'Couleur de la catégorie') + '</div></div>' +
+        '<div class="field"><label class="label" for="cd-group">Heures comptées dans</label><select class="select" id="cd-group" name="group">' +
+          [['flowline', S.groupName('flowline')], ['auto-entreprise', S.groupName('auto-entreprise')]].map(function (g) {
+            return '<option value="' + g[0] + '"' + (g[0] === group ? ' selected' : '') + '>' + esc(g[1]) + '</option>';
+          }).join('') + '</select></div>' +
+        '<div class="cat-preview"><span class="text-sm text-muted">Aperçu</span><span data-cd-prev>' + preview() + '</span></div>',
+      confirmLabel: c ? 'Enregistrer' : 'Créer la catégorie',
+      initialFocus: '#cd-name',
+      onMount: function (form) {
+        var pal = form.querySelector('[data-cd-palette]'), prev = form.querySelector('[data-cd-prev]'), name = form.name;
+        function paint() {
+          prev.innerHTML = preview();
+          prev.firstChild.textContent = name.value.trim() || (c && c.name) || 'Ma catégorie';
+          $$('[data-color]', pal).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-color') === color)); });
+          var cu = pal.querySelector('.palette__custom');
+          cu.classList.toggle('is-on', isHex(color));
+          if (isHex(color)) cu.style.setProperty('--hue', color);
+        }
+        pal.addEventListener('click', function (e) { var b = e.target.closest('[data-color]'); if (b) { color = b.getAttribute('data-color'); paint(); } });
+        pal.addEventListener('input', function (e) { if (e.target.hasAttribute('data-color-custom')) { color = e.target.value.toUpperCase(); paint(); } });
+        name.addEventListener('input', function () { form.querySelector('[data-cd-err]').hidden = true; paint(); });
+      },
+      onConfirm: function (form) {
+        var n = form.name.value.trim();
+        if (!n) { form.querySelector('[data-cd-err]').hidden = false; form.name.focus(); return false; }
+        var res;
+        if (c) { S.updateCategory(c.id, { name: n, color: color, group: form.group.value }); res = S.category(c.id); }
+        else res = S.addCategory({ name: n, color: color, group: form.group.value });
+        announce(c ? 'Catégorie modifiée : ' + n : 'Catégorie créée : ' + n);
+        if (o.onSave) setTimeout(function () { o.onSave(res); }, 0);
+      }
+    });
+  }
 
   function catChip(c, extra) {
     if (!c) return '';
@@ -422,7 +509,7 @@
 
   L.ui = {
     esc: esc, icon: icon, $: $, $$: $$, plural: plural, NB: NB, typo: typo, typoString: typoString,
-    PALETTE: PALETTE, hue: hue, catChip: catChip, catDot: catDot, statusChip: statusChip, prio: prio, tags: tags,
+    PALETTE: PALETTE, hue: hue, isHex: isHex, paletteHTML: paletteHTML, categoryDialog: categoryDialog, catChip: catChip, catDot: catDot, statusChip: statusChip, prio: prio, tags: tags,
     progress: progress, due: due, dueBadge: dueBadge,
     pixelImg: pixelImg, px: px, chartIcon: chartIcon, MOODS: MOODS, moodLabel: moodLabel,
     announce: announce, toast: toast, openLayer: openLayer, closeLayer: closeLayer, topLayer: topLayer, focusables: focusables,

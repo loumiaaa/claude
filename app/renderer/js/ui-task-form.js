@@ -43,10 +43,7 @@
               '<input class="input input--lg" id="new-t" name="title" autocomplete="off" placeholder="Ex. Affiche du marché de Noël" aria-describedby="new-t-hint">' +
               '<p class="hint" id="new-t-hint" hidden>Donne un petit nom à ta tâche, même provisoire.</p></div>' +
             '<div class="field"><span class="label" id="new-cat-l">Catégorie</span>' +
-              '<div class="chip-picker" role="group" aria-labelledby="new-cat-l" data-pick="cat">' +
-                st.categories.map(function (c) {
-                  return '<button type="button" class="chip chip--cat ' + U.hue(c) + '" data-value="' + c.id + '" aria-pressed="' + (c.id === catId) + '">' + esc(c.name) + '</button>';
-                }).join('') + '</div>' +
+              '<div class="chip-picker" role="group" aria-labelledby="new-cat-l" data-pick="cat">' + catChips() + '</div>' +
               '<p class="hint">' + esc(dayHint) + '</p></div>' +
             '<div class="form-grid">' +
               '<div class="field"><label class="label" for="new-status">Statut</label><select class="select" id="new-status" name="status">' +
@@ -71,8 +68,25 @@
         '</form>' +
       '</div>';
 
+    function catChips() {
+      return S.get().categories.map(function (c) {
+        return '<button type="button" class="chip chip--cat ' + U.hue(c) + '" data-value="' + c.id + '" aria-pressed="' + (c.id === catId) + '">' + esc(c.name) + '</button>';
+      }).join('') + '<button type="button" class="chip chip--add" data-cat-new>' + icon('plus') + 'Nouvelle</button>';
+    }
+
     var form = ov.querySelector('form');
     var title = form.querySelector('#new-t');
+    form.querySelector('[data-pick="cat"]').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cat-new]');
+      if (!b) return;
+      var group = (S.category(catId) || {}).group;
+      U.categoryDialog({ returnTo: b, group: group, onSave: function (c) {
+        catId = c.id;
+        var box = form.querySelector('[data-pick="cat"]');
+        box.innerHTML = catChips();
+        var nb = box.querySelector('[data-value="' + c.id + '"]'); if (nb) nb.focus();
+      } });
+    });
 
     U.$$('[data-pick]', form).forEach(function (group) {
       group.addEventListener('click', function (e) {

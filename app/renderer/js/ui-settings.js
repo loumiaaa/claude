@@ -47,15 +47,13 @@
           '<input class="input" id="cn-' + c.id + '" data-cat-name data-focus-key="cn-' + c.id + '" value="' + esc(c.name) + '" autocomplete="off"></div>' +
         '<div class="field cat-row__group"><label class="sr-only" for="cg-' + c.id + '">Groupe</label><select class="select" id="cg-' + c.id + '" data-cat-group data-focus-key="cg-' + c.id + '">' +
           groups().map(function (g) { return '<option value="' + g[0] + '"' + (g[0] === c.group ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></div>' +
-        '<div class="palette" role="group" aria-label="Couleur de « ' + esc(c.name) + ' »">' + U.PALETTE.map(function (p) {
-          return '<button type="button" class="palette__swatch hue--' + p.id + '" data-color="' + p.id + '" data-focus-key="pc-' + c.id + p.id + '" aria-pressed="' + (c.color === p.id) + '" title="' + esc(p.label) + '"><span class="sr-only">' + esc(p.label) + '</span></button>';
-        }).join('') + '</div>' +
+        U.paletteHTML(c.color, 'Couleur de « ' + c.name + ' »', 'pc-' + c.id) +
         '<span class="cat-row__count text-sm text-muted">' + U.plural(used, 'tâche') + '</span>' +
         '<button type="button" class="btn btn--ghost btn--icon btn--sm" data-cat-remove aria-label="Supprimer la catégorie « ' + esc(c.name) + ' »"' + (st.categories.length < 2 ? ' disabled' : '') + '>' + icon('trash') + '</button>' +
       '</li>';
     }).join('');
     return '<section class="glass card" aria-labelledby="st-cat"><div class="card__header"><div><h2 class="card__title" id="st-cat">Catégories</h2>' +
-      '<p class="card__subtitle">Renomme-les, choisis leur couleur et leur groupe. Le groupe décide de l’objectif d’heures.</p></div>' +
+      '<p class="card__subtitle">Renomme-les, choisis leur couleur (le crayon : n’importe quelle couleur) et leur groupe. Le groupe décide de l’objectif d’heures.</p></div>' +
       '<div class="card__actions"><button type="button" class="btn btn--soft btn--sm" data-cat-add>' + icon('plus') + 'Ajouter</button></div></div>' +
       '<ul class="cat-rows" role="list">' + rows + '</ul></section>';
   }
@@ -382,6 +380,7 @@
     });
     el.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.hasAttribute('data-color-custom') && t.closest('[data-cat]')) { S.updateCategory(t.closest('[data-cat]').getAttribute('data-cat'), { color: t.value.toUpperCase() }); return; }
       if (t.hasAttribute('data-cat-group')) S.updateCategory(t.closest('[data-cat]').getAttribute('data-cat'), { group: t.value });
       else if (t.hasAttribute('data-space-toggle')) S.setSpace(t.getAttribute('data-space-toggle'), t.checked);
       else if (t.hasAttribute('data-group-name')) {

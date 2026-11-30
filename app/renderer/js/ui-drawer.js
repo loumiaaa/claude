@@ -11,6 +11,9 @@
   var esc = U.esc, icon = U.icon;
   var ov = null, current = null, root = null, showAllEntries = false, editingEntry = null, opener = null, removing = null;
 
+  function catOptions(task) {
+    return S.get().categories.map(function (x) { return '<option value="' + x.id + '"' + (x.id === task.categoryId ? ' selected' : '') + '>' + U.esc(x.name) + '</option>'; }).join('');
+  }
   function t() { return current && S.task(current); }
 
   /* --- Gabarits ----------------------------------------------------------- */
@@ -144,8 +147,8 @@
         '<div class="field"><label class="label" for="dr-desc">Description <span class="label__optional">facultatif</span></label>' +
           '<textarea class="textarea" id="dr-desc" data-f="description" rows="3" placeholder="Le brief, les contraintes, un lien vers les fichiers…">' + esc(task.description) + '</textarea></div>' +
         '<div class="form-grid">' +
-          '<div class="field"><label class="label" for="dr-cat">Catégorie</label><select class="select" id="dr-cat" data-f="categoryId">' +
-            st.categories.map(function (x) { return '<option value="' + x.id + '"' + (x.id === task.categoryId ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><label class="label" for="dr-cat">Catégorie</label><div class="select-add"><select class="select" id="dr-cat" data-f="categoryId">' + catOptions(task) + '</select>' +
+            '<button type="button" class="btn btn--soft btn--icon" data-dr-cat-new aria-label="Nouvelle catégorie" title="Nouvelle catégorie">' + icon('plus') + '</button></div></div>' +
           '<div class="field"><label class="label" for="dr-client">Client / projet <span class="label__optional">facultatif</span></label>' +
             '<input class="input" id="dr-client" data-f="client" list="dl-clients-dr" value="' + esc(task.client) + '" autocomplete="off">' +
             '<datalist id="dl-clients-dr">' + Q.allClients().map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div>' +
@@ -210,6 +213,7 @@
     }
     if (part === 'meta' || !part) {
       root.querySelector('[data-dr-chips]').innerHTML = U.catChip(S.category(task.categoryId)) + U.statusChip(task.status);
+      var cs = root.querySelector('#dr-cat'); if (cs) { cs.innerHTML = catOptions(task); cs.value = task.categoryId; }
       var sel = root.querySelector('#dr-status'); if (sel && sel.value !== task.status) sel.value = task.status;
       var pr = root.querySelector('#dr-progress');
       if (pr && +pr.value !== task.progress) { pr.value = task.progress; pr.style.setProperty('--value', task.progress); root.querySelector('[data-progress-out]').textContent = task.progress + D.NBSP + '%'; }
@@ -354,6 +358,12 @@
       if (!task) return;
       var b;
       if (e.target.closest('[data-dr-close]')) { close(); return; }
+      if ((b = e.target.closest('[data-dr-cat-new]'))) {
+        U.categoryDialog({ returnTo: b, group: (S.category(task.categoryId) || {}).group, onSave: function (c) {
+          S.updateTask(task.id, { categoryId: c.id }); refresh('meta');
+        } });
+        return;
+      }
       if (e.target.closest('[data-dr-delete]')) { remove(task.id); return; }
       if ((b = e.target.closest('[data-tag-remove]'))) {
         var g = b.getAttribute('data-tag-remove');

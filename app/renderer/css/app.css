@@ -882,7 +882,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .segmented--prio .segmented__item { flex: 1; padding: 0 8px; }
 .segmented--prio .prio { font-size: var(--fs-xs); }
 .mood-modal { width: min(600px, 100%); }
-.dialog-form { display: contents; }
+.dialog-form, .new-task { display: contents; }   /* le corps de la fenêtre défile, les boutons restent visibles */
 
 /* ==========================================================================
    6. PLANNING
@@ -3284,3 +3284,21 @@ fieldset.field > legend { padding: 0; margin-bottom: var(--space-2); }
 .daily-check.is-on .icon { opacity: 1; }
 .daily-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .task-card--today .task-card__title { color: var(--color-text-muted); }
+
+/* Catégories libres : couleur personnalisée, bouton « Nouvelle », aperçu */
+.palette { align-items: center; }
+.palette__custom { position: relative; display: inline-grid; place-items: center; overflow: hidden; cursor: pointer; color: #FFFFFF;
+  background: conic-gradient(from 90deg, #FF5A5A, #FFC53D, #3DDC84, #33C3F0, #5B6CFF, #D65BFF, #FF5A5A); }
+.palette__custom .icon { width: 13px; height: 13px; filter: drop-shadow(0 0 1px rgba(0,0,0,.45)); pointer-events: none; }
+.palette__custom.is-on { background: var(--hue); box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--accent); }
+.palette__custom input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.palette__custom:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip--add { --chip-bg: transparent; --chip-ink: var(--color-text-muted); border: 1px dashed var(--color-border-strong, var(--color-border)); cursor: pointer; gap: 4px; }
+.chip--add::before { display: none; }
+.chip--add .icon { width: 13px; height: 13px; }
+.chip--add:hover { --chip-ink: var(--accent); border-color: var(--accent); }
+.chip--add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cat-preview { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--color-hover); }
+.select-add { display: flex; gap: 8px; }
+.select-add .select { flex: 1; min-width: 0; }
+.select-add .btn { flex: none; }
