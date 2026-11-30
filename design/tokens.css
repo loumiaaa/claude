@@ -132,6 +132,9 @@
   --status-paused: #E3A94A;
   --status-paused-soft: #FBF0DC;
   --status-paused-ink: #7A4E0B;
+  --status-daily: #23A99A;
+  --status-daily-soft: #DDF4F1;
+  --status-daily-ink: #0F5E56;
   --status-done: #5FC197;
   --status-done-soft: #E2F5EC;
   --status-done-ink: #1B6B4B;       /* ajout */
@@ -337,6 +340,9 @@
     --status-paused: #E8B04B;
     --status-paused-soft: rgba(232, 176, 75, 0.16);
     --status-paused-ink: #F6D9A2;
+    --status-daily: #3CC7B6;
+    --status-daily-soft: rgba(60, 199, 182, 0.16);
+    --status-daily-ink: #A7EBE2;
     --status-done: #5ED6A0;
     --status-done-soft: rgba(94, 214, 160, 0.15);
     --status-done-ink: #AEF0D1;
@@ -452,6 +458,9 @@
   --status-paused: #E8B04B;
   --status-paused-soft: rgba(232, 176, 75, 0.16);
   --status-paused-ink: #F6D9A2;
+  --status-daily: #3CC7B6;
+  --status-daily-soft: rgba(60, 199, 182, 0.16);
+  --status-daily-ink: #A7EBE2;
   --status-done: #5ED6A0;
   --status-done-soft: rgba(94, 214, 160, 0.15);
   --status-done-ink: #AEF0D1;

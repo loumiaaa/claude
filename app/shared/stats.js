@@ -52,7 +52,8 @@
 
   /* --- Tâches ---------------------------------------------------------------- */
   function isDone(t) { return t.status === 'done'; }
-  function isPaused(t) { return t.status === 'paused'; }
+  // En pause ou tâche de tous les jours : jamais « en retard » ni « à rendre »
+  function isPaused(t) { return t.status === 'paused' || t.status === 'daily'; }
   function isOverdue(t, ref) { return !isDone(t) && !isPaused(t) && !!t.endDate && t.endDate < (ref || D.today()); }
 
   function category(state, id) {

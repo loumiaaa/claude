@@ -602,7 +602,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Kanban */
 .kanban {
   display: grid;
-  grid-template-columns: repeat(5, minmax(196px, 1fr));
+  grid-template-columns: minmax(180px, .9fr) repeat(5, minmax(196px, 1fr));
   align-items: start;
   gap: var(--space-3);
 }
@@ -1356,7 +1356,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   .filters__clear { grid-column: 1 / -1; margin: 0; }
 
   .kanban {
-    grid-template-columns: repeat(5, minmax(280px, 82vw));
+    grid-template-columns: repeat(6, minmax(280px, 82vw));
     margin: -8px calc(var(--gutter-mobile) * -1) -32px;
     padding: 8px var(--gutter-mobile) 40px;
     scroll-padding: 0 var(--gutter-mobile);
@@ -2339,6 +2339,7 @@ button.tabbar__item { border: 0; background: transparent; font-family: inherit; 
 /* Kanban : colonnes posées sur le panneau, fiches blanches */
 .kanban__col.glass { background: var(--col-bg); border-color: transparent; box-shadow: none; }
 /* Chaque colonne prend la couleur de son statut : fond doux, liseré vif en haut */
+.kanban__col.glass.kanban__col--daily { background: var(--status-daily-soft); box-shadow: inset 0 3px 0 var(--status-daily); }
 .kanban__col.glass.kanban__col--todo { background: var(--status-todo-soft); box-shadow: inset 0 3px 0 var(--status-todo); }
 .kanban__col.glass.kanban__col--doing { background: var(--status-doing-soft); box-shadow: inset 0 3px 0 var(--status-doing); }
 .kanban__col.glass.kanban__col--paused { background: var(--status-paused-soft); box-shadow: inset 0 3px 0 var(--status-paused); }
@@ -3271,3 +3272,15 @@ fieldset.field > legend { padding: 0; margin-bottom: var(--space-2); }
   border: 1px solid var(--card-line, transparent);
   box-shadow: var(--card-shadow, none);
 }
+
+/* Kanban à 6 colonnes : défile horizontalement si l'écran est trop étroit */
+.kanban { overflow-x: auto; scroll-snap-type: x proximity; }
+.kanban__col { scroll-snap-align: start; }
+/* Tâches de tous les jours : case « Fait aujourd'hui » */
+.daily-check { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; height: 30px; white-space: nowrap; padding: 0 12px; border: 1px solid var(--status-daily); border-radius: var(--radius-pill); background: transparent; color: var(--status-daily-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semibold); cursor: pointer; }
+.daily-check .icon { width: 14px; height: 14px; opacity: .35; }
+.daily-check:hover { background: var(--status-daily-soft); }
+.daily-check.is-on { background: var(--status-daily-ink); border-color: var(--status-daily-ink); color: var(--color-surface); }
+.daily-check.is-on .icon { opacity: 1; }
+.daily-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.task-card--today .task-card__title { color: var(--color-text-muted); }

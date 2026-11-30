@@ -57,7 +57,10 @@
     var timing = L.focus && L.focus.on(t.id);
     var d = U.due(t);
     var label = t.title + ', ' + c.name + ', priorité ' + Q.prioLabel(t.priority).toLowerCase() + (d ? ', ' + d.long : '') + ', avancement ' + t.progress + ' %';
-    return '<div class="glass glass--nested glass--interactive task-card' + (t.status === 'done' ? ' task-card--done' : '') + (timing ? ' is-timing' : '') + '" ' +
+    var daily = t.status === 'daily', today = D.today(), doneToday = daily && (t.doneDays || []).indexOf(today) >= 0;
+    var streak = daily ? S.dailyStreak(t, today) : 0;
+    if (daily) label += doneToday ? ', faite aujourd’hui' : ', pas encore faite aujourd’hui';
+    return '<div class="glass glass--nested glass--interactive task-card' + (t.status === 'done' ? ' task-card--done' : '') + (doneToday ? ' task-card--today' : '') + (timing ? ' is-timing' : '') + '" ' +
       'role="listitem" tabindex="0" draggable="true" data-id="' + t.id + '" data-focus-key="card-' + t.id + '" aria-label="' + esc(label) + '" aria-describedby="kanban-help">' +
       '<span class="task-card__grip" data-grip aria-hidden="true" title="Glisser pour déplacer">' + icon('grip') + '</span>' +
       '<div class="task-card__top">' + U.catChip(c) + (t.priority !== 'normal' ? U.prio(t.priority) : '') +
@@ -66,12 +69,16 @@
       '<h3 class="task-card__title">' + esc(t.title) + '</h3>' +
       (t.client ? '<p class="task-card__client">' + icon('briefcase') + '<span>' + esc(t.client) + '</span></p>' : '') +
       (t.tags.length ? '<div class="task-card__tags">' + U.tags(t.tags, 3) + '</div>' : '') +
-      (t.status !== 'done' && (t.status !== 'todo' || t.progress > 0) ? '<div class="task-card__progress"><span class="task-card__pct num">' + t.progress + NB + '%</span>' + U.progress(t.progress, 'progress--sm') + '</div>' : '') +
+      (!daily && t.status !== 'done' && (t.status !== 'todo' || t.progress > 0) ? '<div class="task-card__progress"><span class="task-card__pct num">' + t.progress + NB + '%</span>' + U.progress(t.progress, 'progress--sm') + '</div>' : '') +
       '<div class="task-card__foot">' +
         (t.checklist.length ? '<span class="task-card__meta" title="Checklist">' + icon('checklist') + '<span class="num">' + done + '/' + t.checklist.length + '</span><span class="sr-only"> sous-tâches faites</span></span>' : '') +
         (mins || timing ? '<span class="task-card__meta" title="Heures passées">' + icon('clock') + '<span class="num">' + D.duration(mins, { compact: true }) + '</span><span class="sr-only"> passées</span></span>' : '') +
         (timing ? '<span class="task-card__live"><span class="chrono__live" aria-hidden="true"></span><span class="num" data-focus-time>' + L.focus.clock() + '</span></span>' : '') +
-        (t.status === 'done'
+        (daily
+          ? (streak > 1 ? '<span class="task-card__meta" title="Jours d’affilée">' + icon('flame') + '<span class="num">' + streak + NB + 'j</span></span>' : '') +
+            '<button type="button" class="daily-check' + (doneToday ? ' is-on' : '') + '" data-daily="' + t.id + '" aria-pressed="' + doneToday + '" aria-label="' + (doneToday ? 'Faite aujourd’hui (annuler)' : 'Marquer comme faite aujourd’hui') + '" data-focus-key="daily-' + t.id + '">' +
+              icon('check') + (doneToday ? 'Fait' : 'À faire') + '</button>'
+          : t.status === 'done'
           ? '<span class="task-card__due task-card__done">' + icon('check') + (t.completedAt ? 'Terminée le ' + esc(D.dayMonth(t.completedAt)) : 'Terminée') + '</span>'
           : '<span class="task-card__due">' + U.dueBadge(t) + '</span>') +
       '</div></div>';
@@ -80,6 +87,7 @@
   function columnEmpty(status, filtered) {
     if (filtered) return '<p class="kanban__empty">Aucune tâche ne correspond aux filtres ici.</p>';
     return '<p class="kanban__empty">' + {
+      daily: 'Tes petites routines (mails, veille, réseaux…) : coche-les chaque jour, elles se décochent toutes seules le lendemain.',
       todo: 'Rien en attente. Une idée ? Le bouton + est là pour ça.',
       doing: 'Glisse ici la tâche du moment.',
       paused: 'Une tâche qui attend (un retour, une idée qui mûrit) ? Mets-la ici : elle ne te relancera pas.',
@@ -461,6 +469,12 @@
 
     el.addEventListener('click', function (e) {
       var b;
+      if ((b = e.target.closest('[data-daily]'))) {
+        e.stopPropagation();
+        var did = S.toggleDaily(b.getAttribute('data-daily'), D.today());
+        if (did) U.announce('Faite aujourd’hui.');
+        return;
+      }
       if ((b = e.target.closest('[data-card-menu]'))) { e.stopPropagation(); cardMenu(b); return; }
       if ((b = e.target.closest('[data-history]'))) { openHistory(b); return; }
       if ((b = e.target.closest('[data-mode]'))) { S.setUI({ tasksView: b.getAttribute('data-mode') }); return; }

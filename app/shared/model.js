@@ -19,7 +19,8 @@
 
   var SCHEMA_VERSION = 2;
   var GROUPS = ['flowline', 'auto-entreprise'];
-  var STATUSES = ['todo', 'doing', 'paused', 'review', 'done'];   // paused : en pause (ni relance, ni retard)
+  // daily : tâche de tous les jours (cochée chaque jour) ; paused : en pause (ni relance, ni retard)
+  var STATUSES = ['daily', 'todo', 'doing', 'paused', 'review', 'done'];
   var PRIORITIES = ['low', 'normal', 'high', 'urgent'];
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   var CHARACTERS = ['lamia', 'garcon'];
@@ -206,6 +207,8 @@
       if (typeof t.title !== 'string') t.title = t.title == null ? 'Sans titre' : String(t.title);
       if (catIds.indexOf(t.categoryId) < 0) t.categoryId = catIds[0];          // catégorie inconnue : réaffectée
       t.tags = Array.isArray(t.tags) ? t.tags.filter(function (g) { return typeof g === 'string'; }) : [];
+      // Tâche de tous les jours : jours où elle a été faite (90 derniers)
+      t.doneDays = (Array.isArray(t.doneDays) ? t.doneDays : []).filter(function (x, i, a) { return DATE_RE.test(x) && a.indexOf(x) === i; }).sort().slice(-90);
       t.checklist = (Array.isArray(t.checklist) ? t.checklist : []).filter(function (c) { return c && typeof c === 'object'; }).map(function (c) {
         return { id: typeof c.id === 'string' && c.id ? c.id : id('c'), label: String(c.label == null ? '' : c.label), done: !!c.done };
       });

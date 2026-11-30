@@ -230,6 +230,23 @@
       return t;
     },
 
+    // Tâche de tous les jours : cochée (ou décochée) pour une date
+    toggleDaily: function (id, date) {
+      var t = task(id);
+      if (!t) return null;
+      var days = Array.isArray(t.doneDays) ? t.doneDays : (t.doneDays = []);
+      var i = days.indexOf(date);
+      if (i >= 0) days.splice(i, 1); else { days.push(date); days.sort(); if (days.length > 90) days.splice(0, days.length - 90); }
+      emit('task:update', { id: id, daily: date, done: i < 0 }, { now: true });
+      return i < 0;
+    },
+    // Jours d'affilée (aujourd'hui compte s'il est coché, sinon on part d'hier)
+    dailyStreak: function (t, today) {
+      var days = t.doneDays || [], n = 0, d = days.indexOf(today) >= 0 ? today : D.addDays(today, -1);
+      while (days.indexOf(d) >= 0) { n++; d = D.addDays(d, -1); }
+      return n;
+    },
+
     updateTask: function (id, patch, opts) {
       var t = task(id);
       if (!t) return null;
@@ -690,6 +707,7 @@
 
   /* --- Requêtes (shared/stats.js) ------------------------------------------ */
   var STATUS = [
+    { id: 'daily', label: 'Tous les jours' },
     { id: 'todo', label: 'Pas commencé' },
     { id: 'doing', label: 'En cours' },
     { id: 'paused', label: 'En pause' },
